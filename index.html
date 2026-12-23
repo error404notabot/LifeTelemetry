@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Telemetry — Personal Habit &amp; Focus Analytics</title>
+  <meta name="description" content="A minimalist, scientific-journal-style personal habit and focus analytics dashboard with local storage, CSV import/export, SVG trends, and Gemini API analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+/* ==========================================================================
+   Life Telemetry — Scientific-Journal Minimalist Stylesheet
+   Palette: #f8f9fa paper, #ffffff surface, #e0e3e7 hairline,
+            #1a1c1e ink, #0f4c81 deep accent.
+   ========================================================================== */
+
+:root {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface-muted: #f3f5f7;
+  --border: #e0e3e7;
+  --border-strong: #c8cdd3;
+  --ink: #1a1c1e;
+  --ink-secondary: #4e555e;
+  --ink-muted: #6c7480;
+  --accent: #0f4c81;
+  --accent-hover: #0b3a63;
+  --accent-tint: #eef4fa;
+  --danger: #9e2a2b;
+  --danger-bg: #fdf2f2;
+  --danger-border: #f1cfcf;
+  --series-focus: #5a6573;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius: 4px;
+  --radius-sm: 3px;
+  --max-width: 1120px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page-shell {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 28px 20px 44px;
+}
+
+/* ==========================================================================
+   Masthead / Header
+   ========================================================================== */
+
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.site-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+  border-color: var(--border-strong);
+}
+
+.btn-subtle {
+  background-color: transparent;
+  color: var(--ink-secondary);
+  border-color: transparent;
+  padding: 7px 10px;
+}
+
+.btn-subtle:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+  color: var(--ink);
+}
+
+.btn-danger-text {
+  color: var(--danger);
+}
+
+.btn-danger-text:hover:not(:disabled) {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-full {
+  width: 100%;
+  padding: 9px 14px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--border-strong);
+  display: inline-block;
+}
+
+.status-dot.connected {
+  background-color: var(--accent);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--accent-hover);
+}
+
+.icon-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: 20px;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background-color: var(--surface-muted);
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Toast Notification
+   ========================================================================== */
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  margin-bottom: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.toast.toast-error {
+  border-left-color: var(--danger);
+  background-color: var(--danger-bg);
+}
+
+.toast-action {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  background-color: var(--accent-tint);
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.toast-close:hover {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Summary Metrics Strip
+   ========================================================================== */
+
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.metric-cell {
+  padding: 14px 18px;
+  border-right: 1px solid var(--border);
+}
+
+.metric-cell:last-child {
+  border-right: none;
+}
+
+.metric-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.metric-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Cards & Grid Layout
+   ========================================================================== */
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 348px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.analytics-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.form-card {
+  position: sticky;
+  top: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-header-wrap {
+  flex-wrap: wrap;
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.card-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.badge-tag {
+  font-size: 11px;
+  color: var(--ink-muted);
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px 7px;
+}
+
+/* ==========================================================================
+   Nightly Check-In Form
+   ========================================================================== */
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin-bottom: 5px;
+}
+
+.label-row label {
+  margin-bottom: 0;
+}
+
+.label-optional {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.overwrite-hint {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.input {
+  width: 100%;
+  padding: 7px 9px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.input:hover {
+  border-color: var(--border-strong);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.12);
+}
+
+.input-compact {
+  width: 54px;
+  text-align: center;
+  padding: 5px 6px;
+}
+
+.slider-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-readout {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--accent);
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--accent);
+  cursor: pointer;
+}
+
+.slider:focus-visible {
+  box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.18);
+}
+
+.form-error {
+  margin: 0 0 12px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--danger);
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+}
+
+/* ==========================================================================
+   Inline SVG Trend Chart
+   ========================================================================== */
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+}
+
+.swatch-sleep {
+  border-top: 2px solid var(--accent);
+}
+
+.swatch-focus {
+  border-top: 2px dashed var(--series-focus);
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+}
+
+.trend-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  z-index: 10;
+  pointer-events: none;
+  min-width: 175px;
+  max-width: 230px;
+  padding: 9px 11px;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(26, 28, 30, 0.08);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.tooltip-date {
+  font-weight: 600;
+  font-family: var(--font-mono);
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.55;
+}
+
+.tooltip-key {
+  color: var(--ink-muted);
+}
+
+.tooltip-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.tooltip-note {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-style: italic;
+  color: var(--ink-secondary);
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   AI Telemetry Analysis Card
+   ========================================================================== */
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.local-preview {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.preview-tag {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+.preview-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.preview-stat {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.preview-label {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.preview-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.preview-count {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.preview-cta {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.ai-result {
+  margin-top: 14px;
+  padding: 16px 18px;
+  background-color: var(--accent-tint);
+  border: 1px solid #cddcea;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.ai-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.ai-headline {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.ai-pattern {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.ai-tweak {
+  background-color: var(--surface);
+  border: 1px solid #cddcea;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.ai-tweak-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.ai-tweak-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ai-error {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.ai-error strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.ai-error p {
+  margin: 0 0 6px;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Recent Logs Table
+   ========================================================================== */
+
+.table-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -20px -20px;
+  padding: 0 20px 20px;
+}
+
+.logs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 680px;
+}
+
+.logs-table th {
+  text-align: left;
+  padding: 9px 10px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.logs-table th.num-col,
+.logs-table td.num-col {
+  text-align: right;
+}
+
+.logs-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--ink);
+}
+
+.logs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.logs-table tbody tr:hover {
+  background-color: var(--bg);
+}
+
+.sort-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sort-btn:hover {
+  color: var(--ink);
+}
+
+.sort-btn.active {
+  color: var(--accent);
+}
+
+.sort-arrow {
+  font-size: 10px;
+  min-width: 9px;
+  display: inline-block;
+}
+
+.note-col {
+  max-width: 280px;
+  color: var(--ink-secondary);
+}
+
+.note-empty {
+  color: var(--border-strong);
+}
+
+.action-col {
+  width: 40px;
+  text-align: right;
+}
+
+.delete-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.delete-btn:hover {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.delete-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   Empty States
+   ========================================================================== */
+
+.empty-state {
+  padding: 44px 20px;
+  text-align: center;
+  color: var(--ink-muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+}
+
+.table-empty {
+  margin-top: 12px;
+}
+
+.empty-title {
+  margin: 0 0 4px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.empty-body {
+  margin: 0 auto;
+  max-width: 380px;
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   Settings Modal
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(26, 28, 30, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: 0 16px 40px rgba(26, 28, 30, 0.16);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap .input {
+  padding-right: 58px;
+}
+
+.toggle-vis {
+  position: absolute;
+  right: 6px;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.toggle-vis:hover {
+  color: var(--ink);
+}
+
+.field-help {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer code {
+  font-size: 11px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 4px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding: 18px 14px 32px;
+  }
+
+  .site-title {
+    font-size: 24px;
+  }
+
+  .metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metric-cell:nth-child(2) {
+    border-right: none;
+  }
+
+  .metric-cell:nth-child(1),
+  .metric-cell:nth-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .preview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .table-scroll {
+    margin: 0 -16px -16px;
+    padding: 0 16px 16px;
+  }
+
+  .masthead-actions {
+    width: 100%;
+  }
+
+  .masthead-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header / Masthead -->
+    <header class="masthead">
+      <div class="masthead-brand">
+        <div class="eyebrow">Personal Habit &amp; Focus Log · Storage v1</div>
+        <h1 class="site-title">Life Telemetry</h1>
+      </div>
+
+      <nav class="masthead-actions" aria-label="Data and settings actions">
+        <button type="button" id="btn-sample" class="btn btn-subtle" title="Load 7 days of sample observations">
+          Load 7-Day Sample
+        </button>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="visually-hidden" aria-label="Import CSV file" />
+        <button type="button" id="btn-import" class="btn btn-secondary">
+          Import CSV
+        </button>
+        <button type="button" id="btn-export" class="btn btn-secondary">
+          Export CSV
+        </button>
+        <button type="button" id="btn-settings" class="btn btn-secondary btn-settings" aria-haspopup="dialog" aria-controls="settings-modal">
+          <span class="status-dot" id="api-status-dot" aria-hidden="true"></span>
+          Settings
+        </button>
+      </nav>
+    </header>
+
+    <!-- Status Notification Banner (transient, subtle) -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-message"></span>
+      <button type="button" id="toast-action" class="toast-action" hidden></button>
+      <button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification">&times;</button>
+    </div>
+
+    <main>
+      <!-- Summary Metrics Strip -->
+      <section class="metrics-strip" aria-label="Summary statistics">
+        <div class="metric-cell">
+          <div class="metric-label">Entries Logged</div>
+          <div class="metric-value mono" id="stat-count">0</div>
+          <div class="metric-sub" id="stat-range">No logs yet</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Avg Sleep (7d)</div>
+          <div class="metric-value mono" id="stat-sleep">&mdash;</div>
+          <div class="metric-sub">hrs / night</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Avg Focus (7d)</div>
+          <div class="metric-value mono" id="stat-focus">&mdash;</div>
+          <div class="metric-sub">scale 1&ndash;10</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Sleep &harr; Focus (<em>r</em>)</div>
+          <div class="metric-value mono" id="stat-corr">&mdash;</div>
+          <div class="metric-sub" id="stat-corr-sub">needs &ge;3 logs</div>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Grid -->
+      <div class="workspace-grid">
+        <!-- Left Column: 30-Second Nightly Check-In Form -->
+        <section class="card form-card" aria-labelledby="checkin-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="checkin-heading" class="card-title">Nightly Check-In</h2>
+              <p class="card-subtitle">30-second daily observation</p>
+            </div>
+            <span class="badge-tag mono">n = 1</span>
+          </div>
+
+          <form id="checkin-form" novalidate>
+            <div class="field">
+              <div class="label-row">
+                <label for="input-date">Date</label>
+                <span id="overwrite-hint" class="overwrite-hint" hidden>Existing entry will be overwritten</span>
+              </div>
+              <input type="date" id="input-date" name="date" class="input mono" required />
+            </div>
+
+            <div class="field-grid-3">
+              <div class="field">
+                <label for="input-sleep">Sleep (hrs)</label>
+                <input type="number" id="input-sleep" name="sleep_hrs" class="input mono" min="0" max="24" step="0.5" placeholder="7.5" required />
+              </div>
+              <div class="field">
+                <label for="input-screen">Screen (hrs)</label>
+                <input type="number" id="input-screen" name="screen_hrs" class="input mono" min="0" max="24" step="0.5" placeholder="3.0" required />
+              </div>
+              <div class="field">
+                <label for="input-study">Study (hrs)</label>
+                <input type="number" id="input-study" name="study_hrs" class="input mono" min="0" max="24" step="0.5" placeholder="4.5" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="input-energy">Energy</label>
+                <span class="slider-readout mono" id="energy-readout">6 / 10</span>
+              </div>
+              <div class="slider-group">
+                <input type="range" id="input-energy" name="energy" min="1" max="10" step="1" value="6" class="slider" />
+                <input type="number" id="input-energy-num" min="1" max="10" step="1" value="6" class="input input-compact mono" aria-label="Energy numeric value" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="input-focus">Focus</label>
+                <span class="slider-readout mono" id="focus-readout">6 / 10</span>
+              </div>
+              <div class="slider-group">
+                <input type="range" id="input-focus" name="focus" min="1" max="10" step="1" value="6" class="slider" />
+                <input type="number" id="input-focus-num" min="1" max="10" step="1" value="6" class="input input-compact mono" aria-label="Focus numeric value" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="input-note">Note <span class="label-optional">(optional)</span></label>
+              <input type="text" id="input-note" name="note" class="input" maxlength="160" placeholder="Quiz prep, late scroll" />
+            </div>
+
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+
+            <button type="submit" id="btn-submit" class="btn btn-primary btn-full">
+              Log Observation
+            </button>
+          </form>
+        </section>
+
+        <!-- Right Column: Trend Chart + AI Analysis -->
+        <div class="analytics-column">
+          <!-- Dual-Line SVG Trend Chart -->
+          <section class="card chart-card" aria-labelledby="chart-heading">
+            <div class="card-header card-header-wrap">
+              <div>
+                <h2 id="chart-heading" class="card-title">Sleep vs. Focus Trend</h2>
+                <p class="card-subtitle" id="chart-subtitle">Last 7 logged observations</p>
+              </div>
+              <div class="chart-legend" aria-label="Chart legend">
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-sleep" aria-hidden="true"></span>
+                  Sleep (hrs)
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-focus" aria-hidden="true"></span>
+                  Focus (1&ndash;10)
+                </span>
+              </div>
+            </div>
+
+            <div class="chart-container" id="chart-container">
+              <svg id="trend-chart" class="trend-svg" viewBox="0 0 680 266" role="img" aria-labelledby="chart-heading chart-subtitle"></svg>
+              <div id="chart-empty" class="empty-state" hidden>
+                <p class="empty-title">No trend data yet</p>
+                <p class="empty-body">Log at least one nightly check-in or load the 7-day sample dataset to plot sleep against focus.</p>
+              </div>
+              <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+            </div>
+          </section>
+
+          <!-- AI Telemetry Analysis Card -->
+          <section class="card analysis-card" aria-labelledby="analysis-heading">
+            <div class="card-header card-header-wrap">
+              <div>
+                <h2 id="analysis-heading" class="card-title">Telemetry Analysis</h2>
+                <p class="card-subtitle" id="analysis-subtitle">Local correlation preview &middot; Gemini API optional</p>
+              </div>
+              <button type="button" id="btn-analyze" class="btn btn-primary">
+                <span class="spinner" id="analyze-spinner" hidden aria-hidden="true"></span>
+                <span id="analyze-label">Analyze Trends</span>
+              </button>
+            </div>
+
+            <!-- Local Fallback Preview (always helpful baseline, prominently shown when no API key is configured) -->
+            <div class="local-preview" id="local-preview">
+              <div class="preview-header">
+                <span class="preview-tag mono">Local Fallback Preview</span>
+                <span class="preview-meta mono" id="preview-meta">Sleep threshold: 7.0 hrs</span>
+              </div>
+              <div class="preview-grid">
+                <div class="preview-stat">
+                  <div class="preview-label">Avg Focus (&ge;7h sleep)</div>
+                  <div class="preview-value mono" id="preview-high">&mdash;</div>
+                  <div class="preview-count mono" id="preview-high-n">n = 0</div>
+                </div>
+                <div class="preview-stat">
+                  <div class="preview-label">Avg Focus (&lt;7h sleep)</div>
+                  <div class="preview-value mono" id="preview-low">&mdash;</div>
+                  <div class="preview-count mono" id="preview-low-n">n = 0</div>
+                </div>
+                <div class="preview-stat">
+                  <div class="preview-label">Delta (&Delta; focus)</div>
+                  <div class="preview-value mono accent-text" id="preview-delta">&mdash;</div>
+                  <div class="preview-count" id="preview-delta-note">all logged days</div>
+                </div>
+              </div>
+              <p class="preview-cta" id="preview-cta">
+                Configure a Gemini API key in <button type="button" class="link-btn" id="btn-open-settings-inline">Settings</button> to run 14-day CSV pattern synthesis.
+              </p>
+            </div>
+
+            <!-- AI Result Highlight Card -->
+            <div class="ai-result" id="ai-result" hidden>
+              <div class="ai-result-meta mono">
+                <span id="ai-meta-model">gemini-2.5-flash-lite</span>
+                <span id="ai-meta-rows"></span>
+                <span id="ai-meta-time"></span>
+              </div>
+              <h3 class="ai-headline" id="ai-headline"></h3>
+              <p class="ai-pattern" id="ai-pattern"></p>
+              <div class="ai-tweak">
+                <span class="ai-tweak-label mono">Tomorrow&rsquo;s Tweak</span>
+                <p class="ai-tweak-text" id="ai-tweak-text"></p>
+              </div>
+            </div>
+
+            <!-- Error Display -->
+            <div class="ai-error" id="ai-error" role="alert" hidden>
+              <strong id="ai-error-title">Analysis failed</strong>
+              <p id="ai-error-message"></p>
+              <button type="button" class="link-btn" id="btn-error-settings" hidden>Open API Key Settings</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Recent Logs Table -->
+      <section class="card table-card" aria-labelledby="logs-heading">
+        <div class="card-header card-header-wrap">
+          <div>
+            <h2 id="logs-heading" class="card-title">Recent Observations</h2>
+            <p class="card-subtitle" id="logs-subtitle">Click column headers to sort</p>
+          </div>
+          <span class="table-count mono" id="table-count">0 rows</span>
+        </div>
+
+        <div class="table-scroll" id="table-scroll">
+          <table class="logs-table" id="logs-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <button type="button" class="sort-btn" data-sort="date">Date <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn" data-sort="sleep_hrs">Sleep (h) <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn" data-sort="screen_hrs">Screen (h) <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn" data-sort="study_hrs">Study (h) <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn" data-sort="energy">Energy <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn" data-sort="focus">Focus <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="note-col">Note</th>
+                <th scope="col" class="action-col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+          <div id="table-empty" class="empty-state table-empty" hidden>
+            <p class="empty-title">Logbook is empty</p>
+            <p class="empty-body">Submit your first nightly check-in above, import a CSV file, or load the 7-day sample dataset.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Data stored locally in <code class="mono">localStorage["life_telemetry_v1"]</code>.
+        API key stored solely in <code class="mono">localStorage["gemini_api_key"]</code> and sent directly to Google&rsquo;s Gemini API.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Settings / API Key Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-title" class="card-title">API Settings</h2>
+          <p class="card-subtitle">Bring your own Google AI Studio key</p>
+        </div>
+        <button type="button" id="btn-modal-close" class="icon-btn" aria-label="Close settings">&times;</button>
+      </div>
+
+      <form id="settings-form" novalidate>
+        <div class="field">
+          <label for="input-api-key">Gemini API Key</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="input-api-key"
+              class="input mono"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste your AI Studio key"
+            />
+            <button type="button" id="btn-toggle-key" class="toggle-vis" aria-label="Show API key">Show</button>
+          </div>
+          <p class="field-help">
+            Stored only in your browser (<code class="mono">gemini_api_key</code>). Never hardcoded or sent anywhere except Google&rsquo;s Gemini endpoint.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="select-model">Gemini Model</label>
+          <select id="select-model" class="input mono">
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (default, fast)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (balanced)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (fallback)</option>
+            <option value="custom">Custom model ID...</option>
+          </select>
+        </div>
+
+        <div class="field" id="custom-model-field" hidden>
+          <label for="input-custom-model">Custom Model ID</label>
+          <input
+            type="text"
+            id="input-custom-model"
+            class="input mono"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="e.g., gemini-2.5-pro"
+          />
+          <p class="field-help">
+            Enter the exact model ID shown in your Google AI Studio code snippet.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-clear-key" class="btn btn-subtle btn-danger-text">Remove Key</button>
+          <div class="modal-footer-right">
+            <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+/* ==========================================================================
+   Life Telemetry — Zero-Build Application Logic
+   All data persisted locally in localStorage under versioned keys.
+   No API keys are ever hardcoded in this source file.
+   ========================================================================== */
+
+(() => {
+  "use strict";
+
+  // --------------------------------------------------------------------------
+  // Constants & Configuration
+  // --------------------------------------------------------------------------
+  const STORAGE_KEY = "life_telemetry_v1";
+  const API_KEY_STORAGE = "gemini_api_key";
+  const MODEL_STORAGE = "gemini_model_v1";
+  const DEFAULT_MODEL = "gemini-2.5-flash-lite";
+  const PRESET_MODELS = [
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+  ];
+  const MODEL_ID_PATTERN = /^[a-zA-Z0-9._-]+$/;
+  const CSV_HEADERS = [
+    "date",
+    "sleep_hrs",
+    "screen_hrs",
+    "study_hrs",
+    "energy",
+    "focus",
+    "note",
+  ];
+
+  const SYSTEM_INSTRUCTION =
+    "You are a concise, scientific personal data analyst. Analyze the CSV log of daily habits (sleep_hrs, screen_hrs, study_hrs, energy, focus, note). Never give generic advice unless directly supported by a pattern in the data. Return strictly valid JSON with keys: 'headline' (one crisp insight naming the strongest correlation), 'pattern' (2-sentence quantitative summary referencing exact numbers), and 'tomorrow_tweak' (one specific, measurable adjustment for tomorrow). If fewer than 3 rows exist, state that more data is needed.";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // --------------------------------------------------------------------------
+  // Application State
+  // --------------------------------------------------------------------------
+  const state = {
+    entries: [],
+    sortKey: "date",
+    sortDir: "desc",
+    lastDeleted: null,
+    toastTimer: null,
+    formDirty: false,
+  };
+
+  // --------------------------------------------------------------------------
+  // DOM References
+  // --------------------------------------------------------------------------
+  const el = {
+    // Actions
+    btnSample: document.getElementById("btn-sample"),
+    btnImport: document.getElementById("btn-import"),
+    btnExport: document.getElementById("btn-export"),
+    btnSettings: document.getElementById("btn-settings"),
+    csvFileInput: document.getElementById("csv-file-input"),
+    apiStatusDot: document.getElementById("api-status-dot"),
+
+    // Toast
+    toast: document.getElementById("toast"),
+    toastMessage: document.getElementById("toast-message"),
+    toastAction: document.getElementById("toast-action"),
+    toastClose: document.getElementById("toast-close"),
+
+    // Summary stats
+    statCount: document.getElementById("stat-count"),
+    statRange: document.getElementById("stat-range"),
+    statSleep: document.getElementById("stat-sleep"),
+    statFocus: document.getElementById("stat-focus"),
+    statCorr: document.getElementById("stat-corr"),
+    statCorrSub: document.getElementById("stat-corr-sub"),
+
+    // Form
+    form: document.getElementById("checkin-form"),
+    inputDate: document.getElementById("input-date"),
+    inputSleep: document.getElementById("input-sleep"),
+    inputScreen: document.getElementById("input-screen"),
+    inputStudy: document.getElementById("input-study"),
+    inputEnergy: document.getElementById("input-energy"),
+    inputEnergyNum: document.getElementById("input-energy-num"),
+    energyReadout: document.getElementById("energy-readout"),
+    inputFocus: document.getElementById("input-focus"),
+    inputFocusNum: document.getElementById("input-focus-num"),
+    focusReadout: document.getElementById("focus-readout"),
+    inputNote: document.getElementById("input-note"),
+    overwriteHint: document.getElementById("overwrite-hint"),
+    formError: document.getElementById("form-error"),
+    btnSubmit: document.getElementById("btn-submit"),
+
+    // Chart
+    chartContainer: document.getElementById("chart-container"),
+    chartSvg: document.getElementById("trend-chart"),
+    chartEmpty: document.getElementById("chart-empty"),
+    chartSubtitle: document.getElementById("chart-subtitle"),
+    chartTooltip: document.getElementById("chart-tooltip"),
+
+    // AI Analysis
+    btnAnalyze: document.getElementById("btn-analyze"),
+    analyzeSpinner: document.getElementById("analyze-spinner"),
+    analyzeLabel: document.getElementById("analyze-label"),
+    analysisSubtitle: document.getElementById("analysis-subtitle"),
+    previewHigh: document.getElementById("preview-high"),
+    previewHighN: document.getElementById("preview-high-n"),
+    previewLow: document.getElementById("preview-low"),
+    previewLowN: document.getElementById("preview-low-n"),
+    previewDelta: document.getElementById("preview-delta"),
+    previewDeltaNote: document.getElementById("preview-delta-note"),
+    previewCta: document.getElementById("preview-cta"),
+    btnOpenSettingsInline: document.getElementById("btn-open-settings-inline"),
+    aiResult: document.getElementById("ai-result"),
+    aiMetaModel: document.getElementById("ai-meta-model"),
+    aiMetaRows: document.getElementById("ai-meta-rows"),
+    aiMetaTime: document.getElementById("ai-meta-time"),
+    aiHeadline: document.getElementById("ai-headline"),
+    aiPattern: document.getElementById("ai-pattern"),
+    aiTweakText: document.getElementById("ai-tweak-text"),
+    aiError: document.getElementById("ai-error"),
+    aiErrorTitle: document.getElementById("ai-error-title"),
+    aiErrorMessage: document.getElementById("ai-error-message"),
+    btnErrorSettings: document.getElementById("btn-error-settings"),
+
+    // Table
+    table: document.getElementById("logs-table"),
+    tbody: document.getElementById("logs-tbody"),
+    tableCount: document.getElementById("table-count"),
+    tableEmpty: document.getElementById("table-empty"),
+
+    // Settings Modal
+    modal: document.getElementById("settings-modal"),
+    settingsForm: document.getElementById("settings-form"),
+    inputApiKey: document.getElementById("input-api-key"),
+    btnToggleKey: document.getElementById("btn-toggle-key"),
+    selectModel: document.getElementById("select-model"),
+    customModelField: document.getElementById("custom-model-field"),
+    inputCustomModel: document.getElementById("input-custom-model"),
+    btnClearKey: document.getElementById("btn-clear-key"),
+    btnModalClose: document.getElementById("btn-modal-close"),
+    btnModalCancel: document.getElementById("btn-modal-cancel"),
+  };
+
+  // --------------------------------------------------------------------------
+  // Date & Formatting Helpers
+  // --------------------------------------------------------------------------
+  function formatLocalISO(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getTodayISO() {
+    return formatLocalISO(new Date());
+  }
+
+  function addDaysISO(baseISO, deltaDays) {
+    const [y, m, d] = baseISO.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + deltaDays);
+    return formatLocalISO(dt);
+  }
+
+  function formatShortDate(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+
+  function isValidISODate(str) {
+    if (typeof str !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      return false;
+    }
+    const [y, m, d] = str.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    return (
+      dt.getFullYear() === y &&
+      dt.getMonth() === m - 1 &&
+      dt.getDate() === d
+    );
+  }
+
+  function roundTo(val, digits) {
+    const factor = 10 ** digits;
+    return Math.round(val * factor) / factor;
+  }
+
+  function fmtFixed(val, digits = 1) {
+    return Number.isFinite(val) ? val.toFixed(digits) : "—";
+  }
+
+  // --------------------------------------------------------------------------
+  // Storage Helpers
+  // --------------------------------------------------------------------------
+  function parseStrictNumber(value) {
+    if (value === null || value === undefined) return NaN;
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      return trimmed === "" ? NaN : Number(trimmed);
+    }
+    return Number(value);
+  }
+
+  function normalizeEntry(raw) {
+    if (!raw) return null;
+    const dateStr = String(raw.date ?? "").trim();
+    if (!isValidISODate(dateStr)) return null;
+
+    const sleep_hrs = parseStrictNumber(raw.sleep_hrs);
+    const screen_hrs = parseStrictNumber(raw.screen_hrs);
+    const study_hrs = parseStrictNumber(raw.study_hrs);
+    const energy = parseStrictNumber(raw.energy);
+    const focus = parseStrictNumber(raw.focus);
+
+    if (
+      !Number.isFinite(sleep_hrs) || sleep_hrs < 0 || sleep_hrs > 24 ||
+      !Number.isFinite(screen_hrs) || screen_hrs < 0 || screen_hrs > 24 ||
+      !Number.isFinite(study_hrs) || study_hrs < 0 || study_hrs > 24 ||
+      !Number.isFinite(energy) || energy < 1 || energy > 10 ||
+      !Number.isFinite(focus) || focus < 1 || focus > 10
+    ) {
+      return null;
+    }
+
+    return {
+      date: dateStr,
+      sleep_hrs: roundTo(sleep_hrs, 2),
+      screen_hrs: roundTo(screen_hrs, 2),
+      study_hrs: roundTo(study_hrs, 2),
+      energy: Math.round(energy),
+      focus: Math.round(focus),
+      note: String(raw.note ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 160),
+    };
+  }
+
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      const map = new Map();
+      for (const item of parsed) {
+        const clean = normalizeEntry(item);
+        if (clean) map.set(clean.date, clean);
+      }
+      return Array.from(map.values());
+    } catch {
+      return [];
+    }
+  }
+
+  function saveEntries() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+    } catch {
+      showToast("Unable to save to localStorage (quota exceeded or disabled).", { error: true });
+    }
+  }
+
+  function upsertEntry(entry) {
+    const idx = state.entries.findIndex((e) => e.date === entry.date);
+    if (idx >= 0) {
+      state.entries[idx] = entry;
+      return true; // overwritten
+    }
+    state.entries.push(entry);
+    return false; // inserted
+  }
+
+  function getStoredApiKey() {
+    try {
+      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
+  function getStoredModel() {
+    try {
+      const model = (localStorage.getItem(MODEL_STORAGE) || "").trim();
+      return model && MODEL_ID_PATTERN.test(model) ? model : DEFAULT_MODEL;
+    } catch {
+      return DEFAULT_MODEL;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Toast Notifications
+  // --------------------------------------------------------------------------
+  function hideToast() {
+    clearTimeout(state.toastTimer);
+    el.toast.hidden = true;
+    el.toastAction.hidden = true;
+    el.toastAction.onclick = null;
+  }
+
+  function showToast(message, options = {}) {
+    clearTimeout(state.toastTimer);
+    el.toastMessage.textContent = message;
+    el.toast.classList.toggle("toast-error", Boolean(options.error));
+
+    if (options.actionLabel && typeof options.onAction === "function") {
+      el.toastAction.textContent = options.actionLabel;
+      el.toastAction.hidden = false;
+      el.toastAction.onclick = () => {
+        options.onAction();
+        hideToast();
+      };
+    } else {
+      el.toastAction.hidden = true;
+      el.toastAction.onclick = null;
+    }
+
+    el.toast.hidden = false;
+    const duration = options.duration ?? (options.actionLabel ? 6500 : 4000);
+    state.toastTimer = setTimeout(hideToast, duration);
+  }
+
+  // --------------------------------------------------------------------------
+  // Statistics Helpers
+  // --------------------------------------------------------------------------
+  function getEntriesChronological() {
+    return [...state.entries].sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  function mean(values) {
+    if (!values.length) return NaN;
+    return values.reduce((sum, v) => sum + v, 0) / values.length;
+  }
+
+  function pearsonR(xs, ys) {
+    const n = xs.length;
+    if (n < 3 || ys.length !== n) return NaN;
+    const mx = mean(xs);
+    const my = mean(ys);
+    let num = 0;
+    let dx2 = 0;
+    let dy2 = 0;
+    for (let i = 0; i < n; i++) {
+      const dx = xs[i] - mx;
+      const dy = ys[i] - my;
+      num += dx * dy;
+      dx2 += dx * dx;
+      dy2 += dy * dy;
+    }
+    const denom = Math.sqrt(dx2 * dy2);
+    return denom === 0 ? NaN : num / denom;
+  }
+
+  // --------------------------------------------------------------------------
+  // CSV Serialization & RFC 4180 Parser
+  // --------------------------------------------------------------------------
+  function escapeCSVField(value) {
+    const str = String(value ?? "");
+    if (/[",\r\n]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  function entriesToCSV(entries) {
+    const rows = [CSV_HEADERS.join(",")];
+    for (const e of entries) {
+      rows.push(
+        CSV_HEADERS.map((key) => escapeCSVField(e[key])).join(",")
+      );
+    }
+    return rows.join("\n");
+  }
+
+  /**
+   * RFC 4180 compliant CSV parser that safely handles quoted fields,
+   * embedded commas, escaped quotes (""), BOM prefix, and CRLF/LF newlines.
+   */
+  function parseCSVText(rawText) {
+    const text = rawText.replace(/^\uFEFF/, "");
+    const rows = [];
+    let currentRow = [];
+    let currentField = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          currentField += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          currentField += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        currentRow.push(currentField);
+        currentField = "";
+      } else if (ch === "\r" && next === "\n") {
+        currentRow.push(currentField);
+        rows.push(currentRow);
+        currentRow = [];
+        currentField = "";
+        i++;
+      } else if (ch === "\n" || ch === "\r") {
+        currentRow.push(currentField);
+        rows.push(currentRow);
+        currentRow = [];
+        currentField = "";
+      } else {
+        currentField += ch;
+      }
+    }
+
+    if (currentField.length > 0 || currentRow.length > 0) {
+      currentRow.push(currentField);
+      rows.push(currentRow);
+    }
+
+    return rows.filter((row) => row.some((cell) => cell.trim() !== ""));
+  }
+
+  function exportCSV() {
+    if (!state.entries.length) {
+      showToast("No entries to export yet. Log an observation or load sample data.", { error: true });
+      return;
+    }
+    const sorted = getEntriesChronological();
+    const csv = entriesToCSV(sorted);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "life_telemetry.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${sorted.length} row${sorted.length === 1 ? "" : "s"} to life_telemetry.csv.`);
+  }
+
+  function handleCSVImport(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const rows = parseCSVText(String(reader.result || ""));
+        if (rows.length < 2) {
+          showToast("CSV file has no data rows to import.", { error: true });
+          return;
+        }
+
+        const headerMap = new Map();
+        rows[0].forEach((h, idx) => {
+          headerMap.set(h.trim().toLowerCase(), idx);
+        });
+
+        const required = ["date", "sleep_hrs", "screen_hrs", "study_hrs", "energy", "focus"];
+        const missing = required.filter((col) => !headerMap.has(col));
+        if (missing.length) {
+          showToast(`Missing required CSV column(s): ${missing.join(", ")}`, { error: true });
+          return;
+        }
+
+        let added = 0;
+        let updated = 0;
+        let skipped = 0;
+        const noteIdx = headerMap.has("note") ? headerMap.get("note") : -1;
+
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          const candidate = normalizeEntry({
+            date: row[headerMap.get("date")],
+            sleep_hrs: row[headerMap.get("sleep_hrs")],
+            screen_hrs: row[headerMap.get("screen_hrs")],
+            study_hrs: row[headerMap.get("study_hrs")],
+            energy: row[headerMap.get("energy")],
+            focus: row[headerMap.get("focus")],
+            note: noteIdx >= 0 ? row[noteIdx] : "",
+          });
+
+          if (!candidate) {
+            skipped++;
+            continue;
+          }
+
+          if (upsertEntry(candidate)) {
+            updated++;
+          } else {
+            added++;
+          }
+        }
+
+        saveEntries();
+        renderAll();
+
+        if (added === 0 && updated === 0) {
+          showToast("No valid rows found in CSV file.", { error: true });
+        } else {
+          const parts = [];
+          if (added) parts.push(`${added} added`);
+          if (updated) parts.push(`${updated} updated`);
+          if (skipped) parts.push(`${skipped} skipped`);
+          showToast(`CSV imported: ${parts.join(", ")}.`);
+        }
+      } catch {
+        showToast("Failed to parse CSV file. Verify UTF-8 encoding and formatting.", { error: true });
+      } finally {
+        el.csvFileInput.value = "";
+      }
+    };
+    reader.onerror = () => {
+      showToast("Could not read the selected file.", { error: true });
+      el.csvFileInput.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function loadSampleData() {
+    const today = getTodayISO();
+    const sample = [
+      { offset: -6, sleep_hrs: 5.5, screen_hrs: 6.5, study_hrs: 2.5, energy: 4, focus: 4, note: "Quiz prep, late scroll" },
+      { offset: -5, sleep_hrs: 6.0, screen_hrs: 5.5, study_hrs: 3.5, energy: 5, focus: 5, note: "Skipped walk, heavy caffeine" },
+      { offset: -4, sleep_hrs: 7.5, screen_hrs: 3.0, study_hrs: 5.0, energy: 8, focus: 8, note: "Morning deep work block" },
+      { offset: -3, sleep_hrs: 8.0, screen_hrs: 2.5, study_hrs: 5.5, energy: 9, focus: 9, note: "Phone in other room, early rest" },
+      { offset: -2, sleep_hrs: 6.5, screen_hrs: 5.0, study_hrs: 3.0, energy: 6, focus: 6, note: "Lab report draft, late dinner" },
+      { offset: -1, sleep_hrs: 7.0, screen_hrs: 3.5, study_hrs: 4.5, energy: 7, focus: 7, note: "Steady reading session" },
+      { offset: 0,  sleep_hrs: 8.0, screen_hrs: 2.0, study_hrs: 6.0, energy: 8, focus: 9, note: "Zero notifications before noon" },
+    ];
+
+    for (const s of sample) {
+      upsertEntry({
+        date: addDaysISO(today, s.offset),
+        sleep_hrs: s.sleep_hrs,
+        screen_hrs: s.screen_hrs,
+        study_hrs: s.study_hrs,
+        energy: s.energy,
+        focus: s.focus,
+        note: s.note,
+      });
+    }
+
+    saveEntries();
+    renderAll();
+    showToast("Loaded 7-day sample dataset.");
+  }
+
+  // --------------------------------------------------------------------------
+  // Form Handling
+  // --------------------------------------------------------------------------
+  function syncOverwriteHint() {
+    const dateVal = el.inputDate.value;
+    const exists = state.entries.some((e) => e.date === dateVal);
+    el.overwriteHint.hidden = !(exists && state.formDirty);
+    el.btnSubmit.textContent = exists ? "Update Observation" : "Log Observation";
+  }
+
+  function bindSliderPair(slider, numInput, readout) {
+    const update = (val) => {
+      const clamped = Math.min(10, Math.max(1, Math.round(Number(val) || 6)));
+      slider.value = String(clamped);
+      numInput.value = String(clamped);
+      readout.textContent = `${clamped} / 10`;
+    };
+    slider.addEventListener("input", () => update(slider.value));
+    numInput.addEventListener("input", () => {
+      if (numInput.value === "") return;
+      const num = Number(numInput.value);
+      if (Number.isFinite(num) && num >= 1 && num <= 10) {
+        slider.value = String(Math.round(num));
+        readout.textContent = `${Math.round(num)} / 10`;
+      }
+    });
+    numInput.addEventListener("blur", () => update(numInput.value));
+  }
+
+  function handleFormSubmit(event) {
+    event.preventDefault();
+    el.formError.hidden = true;
+
+    const candidate = normalizeEntry({
+      date: el.inputDate.value,
+      sleep_hrs: el.inputSleep.value,
+      screen_hrs: el.inputScreen.value,
+      study_hrs: el.inputStudy.value,
+      energy: el.inputEnergyNum.value,
+      focus: el.inputFocusNum.value,
+      note: el.inputNote.value,
+    });
+
+    if (!candidate) {
+      el.formError.textContent =
+        "Please enter a valid date, hours between 0–24, and Energy/Focus between 1–10.";
+      el.formError.hidden = false;
+      return;
+    }
+
+    // Clear quick-entry numeric fields & note, keep date for clarity,
+    // and suppress overwrite hint until the user edits a field again.
+    el.inputSleep.value = "";
+    el.inputScreen.value = "";
+    el.inputStudy.value = "";
+    el.inputNote.value = "";
+    state.formDirty = false;
+
+    const overwritten = upsertEntry(candidate);
+    saveEntries();
+    renderAll();
+
+    showToast(
+      overwritten
+        ? `Updated observation for ${candidate.date}.`
+        : `Logged observation for ${candidate.date}.`
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // Summary Metrics & Local Correlation Preview
+  // --------------------------------------------------------------------------
+  function renderMetricsAndPreview() {
+    const chrono = getEntriesChronological();
+    const total = chrono.length;
+    el.statCount.textContent = String(total);
+
+    if (total === 0) {
+      el.statRange.textContent = "No logs yet";
+      el.statSleep.textContent = "—";
+      el.statFocus.textContent = "—";
+      el.statCorr.textContent = "—";
+      el.statCorrSub.textContent = "needs ≥3 logs";
+    } else {
+      const first = formatShortDate(chrono[0].date);
+      const last = formatShortDate(chrono[total - 1].date);
+      el.statRange.textContent = total === 1 ? last : `${first} – ${last}`;
+
+      const last7 = chrono.slice(-7);
+      el.statSleep.textContent = fmtFixed(mean(last7.map((e) => e.sleep_hrs)), 1);
+      el.statFocus.textContent = fmtFixed(mean(last7.map((e) => e.focus)), 1);
+
+      const r = pearsonR(
+        chrono.map((e) => e.sleep_hrs),
+        chrono.map((e) => e.focus)
+      );
+      if (Number.isFinite(r)) {
+        const sign = r > 0 ? "+" : "";
+        el.statCorr.textContent = `${sign}${r.toFixed(2)}`;
+        const absR = Math.abs(r);
+        el.statCorrSub.textContent =
+          absR >= 0.7 ? "strong linear fit" : absR >= 0.4 ? "moderate linear fit" : "weak linear fit";
+      } else {
+        el.statCorr.textContent = "—";
+        el.statCorrSub.textContent = total < 3 ? "needs ≥3 logs" : "zero variance";
+      }
+    }
+
+    // Local Fallback Preview: Avg Focus on >=7h sleep vs <7h sleep
+    const highSleep = chrono.filter((e) => e.sleep_hrs >= 7);
+    const lowSleep = chrono.filter((e) => e.sleep_hrs < 7);
+    const highAvg = mean(highSleep.map((e) => e.focus));
+    const lowAvg = mean(lowSleep.map((e) => e.focus));
+
+    el.previewHigh.textContent = Number.isFinite(highAvg) ? `${highAvg.toFixed(2)}` : "—";
+    el.previewHighN.textContent = `n = ${highSleep.length}`;
+    el.previewLow.textContent = Number.isFinite(lowAvg) ? `${lowAvg.toFixed(2)}` : "—";
+    el.previewLowN.textContent = `n = ${lowSleep.length}`;
+
+    if (Number.isFinite(highAvg) && Number.isFinite(lowAvg)) {
+      const delta = highAvg - lowAvg;
+      const sign = delta > 0 ? "+" : "";
+      el.previewDelta.textContent = `${sign}${delta.toFixed(2)}`;
+      el.previewDeltaNote.textContent =
+        delta > 0 ? "higher focus ≥7h" : delta < 0 ? "higher focus <7h" : "no difference";
+    } else {
+      el.previewDelta.textContent = "—";
+      el.previewDeltaNote.textContent =
+        total < 2 ? "needs more logs" : "needs both groups";
+    }
+
+    // API status indicator & subtitle
+    const hasKey = Boolean(getStoredApiKey());
+    const model = getStoredModel();
+    el.apiStatusDot.classList.toggle("connected", hasKey);
+    el.btnSettings.title = hasKey
+      ? `Gemini API key configured (${model})`
+      : "Configure Gemini API key";
+    el.analysisSubtitle.textContent = hasKey
+      ? `Ready · ${model} (last 14 logged days)`
+      : "Local correlation preview · Gemini API key not set";
+    el.previewCta.hidden = hasKey;
+  }
+
+  // --------------------------------------------------------------------------
+  // Zero-Dependency Inline SVG Dual-Line Chart (Last 7 Logged Days)
+  // --------------------------------------------------------------------------
+  function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+    return node;
+  }
+
+  function renderChart() {
+    const svg = el.chartSvg;
+    svg.innerHTML = "";
+    el.chartTooltip.hidden = true;
+
+    const data = getEntriesChronological().slice(-7);
+    if (!data.length) {
+      svg.style.display = "none";
+      el.chartEmpty.hidden = false;
+      el.chartSubtitle.textContent = "Last 7 logged observations";
+      return;
+    }
+
+    svg.style.display = "block";
+    el.chartEmpty.hidden = true;
+    el.chartSubtitle.textContent =
+      data.length === 1
+        ? `1 logged observation (${formatShortDate(data[0].date)})`
+        : `${formatShortDate(data[0].date)} – ${formatShortDate(data[data.length - 1].date)} (${data.length} logged day${data.length === 1 ? "" : "s"})`;
+
+    const W = 680;
+    const H = 266;
+    const pad = { top: 22, right: 48, bottom: 38, left: 48 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    // Sleep axis: clean fixed-friendly floor 0..max (at least 10)
+    const maxSleepRaw = Math.max(...data.map((d) => d.sleep_hrs), 9);
+    const sleepMax = Math.ceil(maxSleepRaw / 2) * 2; // even ceiling >= 10
+    const sleepMin = 0;
+
+    // Focus axis: canonical 0..10 scale (ticks at 0, 2, 4, 6, 8, 10)
+    const focusMin = 0;
+    const focusMax = 10;
+
+    const xAt = (i) =>
+      data.length === 1
+        ? pad.left + plotW / 2
+        : pad.left + (i / (data.length - 1)) * plotW;
+
+    const ySleep = (v) =>
+      pad.top + plotH - ((v - sleepMin) / (sleepMax - sleepMin)) * plotH;
+
+    const yFocus = (v) =>
+      pad.top + plotH - ((v - focusMin) / (focusMax - focusMin)) * plotH;
+
+    // Horizontal gridlines & dual Y-axis ticks (5 intervals -> 6 ticks)
+    const ticks = 5;
+    for (let t = 0; t <= ticks; t++) {
+      const ratio = t / ticks;
+      const y = pad.top + plotH - ratio * plotH;
+
+      svg.appendChild(
+        svgEl("line", {
+          x1: pad.left,
+          x2: W - pad.right,
+          y1: y,
+          y2: y,
+          stroke: t === 0 ? "#c8cdd3" : "#eceff2",
+          "stroke-width": 1,
+        })
+      );
+
+      // Left axis label (Sleep hrs)
+      const sVal = sleepMin + ratio * (sleepMax - sleepMin);
+      const leftLabel = svgEl("text", {
+        x: pad.left - 10,
+        y: y + 4,
+        "text-anchor": "end",
+        "font-family": "IBM Plex Mono, monospace",
+        "font-size": 10.5,
+        fill: "#0f4c81",
+      });
+      leftLabel.textContent = Number.isInteger(sVal) ? String(sVal) : sVal.toFixed(1);
+      svg.appendChild(leftLabel);
+
+      // Right axis label (Focus 0-10)
+      const fVal = focusMin + ratio * (focusMax - focusMin);
+      const rightLabel = svgEl("text", {
+        x: W - pad.right + 10,
+        y: y + 4,
+        "text-anchor": "start",
+        "font-family": "IBM Plex Mono, monospace",
+        "font-size": 10.5,
+        fill: "#5a6573",
+      });
+      rightLabel.textContent = String(Math.round(fVal));
+      svg.appendChild(rightLabel);
+    }
+
+    // Axis titles
+    const leftTitle = svgEl("text", {
+      x: pad.left,
+      y: 11,
+      "text-anchor": "start",
+      "font-family": "IBM Plex Sans, sans-serif",
+      "font-size": 10,
+      "font-weight": 500,
+      fill: "#0f4c81",
+    });
+    leftTitle.textContent = "SLEEP (HRS)";
+    svg.appendChild(leftTitle);
+
+    const rightTitle = svgEl("text", {
+      x: W - pad.right,
+      y: 11,
+      "text-anchor": "end",
+      "font-family": "IBM Plex Sans, sans-serif",
+      "font-size": 10,
+      "font-weight": 500,
+      fill: "#5a6573",
+    });
+    rightTitle.textContent = "FOCUS (1–10)";
+    svg.appendChild(rightTitle);
+
+    // Subtle hover guide line
+    const guideLine = svgEl("line", {
+      x1: 0,
+      x2: 0,
+      y1: pad.top,
+      y2: pad.top + plotH,
+      stroke: "#c8cdd3",
+      "stroke-width": 1,
+      "stroke-dasharray": "3 3",
+      visibility: "hidden",
+    });
+    svg.appendChild(guideLine);
+
+    // Line paths
+    if (data.length > 1) {
+      const sleepPath = data
+        .map((d, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${ySleep(d.sleep_hrs).toFixed(1)}`)
+        .join(" ");
+      svg.appendChild(
+        svgEl("path", {
+          d: sleepPath,
+          fill: "none",
+          stroke: "#0f4c81",
+          "stroke-width": 2,
+          "stroke-linejoin": "round",
+          "stroke-linecap": "round",
+        })
+      );
+
+      const focusPath = data
+        .map((d, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yFocus(d.focus).toFixed(1)}`)
+        .join(" ");
+      svg.appendChild(
+        svgEl("path", {
+          d: focusPath,
+          fill: "none",
+          stroke: "#5a6573",
+          "stroke-width": 2,
+          "stroke-dasharray": "5 4",
+          "stroke-linejoin": "round",
+          "stroke-linecap": "round",
+        })
+      );
+    }
+
+    // Store marker nodes for hover emphasis
+    const sleepDots = [];
+    const focusDots = [];
+
+    data.forEach((d, i) => {
+      const x = xAt(i);
+
+      // X-axis date tick label
+      const xLabel = svgEl("text", {
+        x,
+        y: H - 14,
+        "text-anchor": "middle",
+        "font-family": "IBM Plex Mono, monospace",
+        "font-size": 10.5,
+        fill: "#6c7480",
+      });
+      xLabel.textContent = formatShortDate(d.date);
+      svg.appendChild(xLabel);
+
+      // Focus hollow dot
+      const fDot = svgEl("circle", {
+        cx: x,
+        cy: yFocus(d.focus),
+        r: 4,
+        fill: "#ffffff",
+        stroke: "#5a6573",
+        "stroke-width": 2,
+      });
+      svg.appendChild(fDot);
+      focusDots.push(fDot);
+
+      // Sleep solid dot
+      const sDot = svgEl("circle", {
+        cx: x,
+        cy: ySleep(d.sleep_hrs),
+        r: 4,
+        fill: "#0f4c81",
+        stroke: "#ffffff",
+        "stroke-width": 1.5,
+      });
+      svg.appendChild(sDot);
+      sleepDots.push(sDot);
+    });
+
+    // Tooltip updater (safe DOM construction — no innerHTML)
+    const showTooltipFor = (index) => {
+      const d = data[index];
+      const x = xAt(index);
+
+      guideLine.setAttribute("x1", String(x));
+      guideLine.setAttribute("x2", String(x));
+      guideLine.setAttribute("visibility", "visible");
+      sleepDots[index].setAttribute("r", "5.5");
+      focusDots[index].setAttribute("r", "5.5");
+
+      const tip = el.chartTooltip;
+      tip.innerHTML = "";
+
+      const dateEl = document.createElement("div");
+      dateEl.className = "tooltip-date";
+      dateEl.textContent = `${formatShortDate(d.date)} (${d.date})`;
+      tip.appendChild(dateEl);
+
+      const addRow = (label, value, color) => {
+        const row = document.createElement("div");
+        row.className = "tooltip-row";
+        const k = document.createElement("span");
+        k.className = "tooltip-key";
+        k.textContent = label;
+        const v = document.createElement("span");
+        v.className = "tooltip-val";
+        v.textContent = value;
+        if (color) v.style.color = color;
+        row.append(k, v);
+        tip.appendChild(row);
+      };
+
+      addRow("Sleep", `${d.sleep_hrs} hrs`, "#0f4c81");
+      addRow("Focus", `${d.focus} / 10`, "#5a6573");
+      addRow("Energy", `${d.energy} / 10`);
+      addRow("Screen", `${d.screen_hrs} hrs`);
+      addRow("Study", `${d.study_hrs} hrs`);
+
+      if (d.note) {
+        const noteEl = document.createElement("div");
+        noteEl.className = "tooltip-note";
+        noteEl.textContent = d.note;
+        tip.appendChild(noteEl);
+      }
+
+      tip.hidden = false;
+
+      // Position tooltip relative to rendered container width
+      const rect = el.chartContainer.getBoundingClientRect();
+      const pxX = (x / W) * rect.width;
+      const tipW = tip.offsetWidth || 185;
+      let left = pxX + 14;
+      if (left + tipW > rect.width - 4) {
+        left = pxX - tipW - 14;
+      }
+      tip.style.left = `${Math.max(4, left)}px`;
+    };
+
+    const hideTooltip = () => {
+      guideLine.setAttribute("visibility", "hidden");
+      sleepDots.forEach((dot) => dot.setAttribute("r", "4"));
+      focusDots.forEach((dot) => dot.setAttribute("r", "4"));
+      el.chartTooltip.hidden = true;
+    };
+
+    // Invisible interactive hit zones for mouse, touch & keyboard
+    const sliceW = data.length === 1 ? plotW : plotW / (data.length - 1);
+    data.forEach((d, i) => {
+      const cx = xAt(i);
+      const hitX = Math.max(pad.left - 8, cx - sliceW / 2);
+      const hitRight = Math.min(W - pad.right + 8, cx + sliceW / 2);
+      const hit = svgEl("rect", {
+        x: hitX,
+        y: pad.top,
+        width: Math.max(12, hitRight - hitX),
+        height: plotH,
+        fill: "transparent",
+        style: "cursor: crosshair;",
+        tabindex: 0,
+        "aria-label": `${d.date}: ${d.sleep_hrs} hours sleep, focus ${d.focus} of 10`,
+      });
+      hit.addEventListener("mouseenter", () => showTooltipFor(i));
+      hit.addEventListener("focus", () => showTooltipFor(i));
+      hit.addEventListener("mouseleave", hideTooltip);
+      hit.addEventListener("blur", hideTooltip);
+      hit.addEventListener("click", () => showTooltipFor(i));
+      svg.appendChild(hit);
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // Recent Logs Table (Sortable, Delete per Row, Mobile Scroll)
+  // --------------------------------------------------------------------------
+  function getSortedEntries() {
+    const { sortKey, sortDir } = state;
+    const mult = sortDir === "asc" ? 1 : -1;
+    return [...state.entries].sort((a, b) => {
+      if (sortKey === "date") {
+        return a.date.localeCompare(b.date) * mult;
+      }
+      return (a[sortKey] - b[sortKey]) * mult || b.date.localeCompare(a.date);
+    });
+  }
+
+  function renderTable() {
+    const sorted = getSortedEntries();
+    el.tableCount.textContent = `${sorted.length} row${sorted.length === 1 ? "" : "s"}`;
+
+    // Update sort header indicators
+    document.querySelectorAll(".sort-btn").forEach((btn) => {
+      const active = btn.dataset.sort === state.sortKey;
+      btn.classList.toggle("active", active);
+      const arrow = btn.querySelector(".sort-arrow");
+      if (arrow) {
+        arrow.textContent = active ? (state.sortDir === "asc" ? "▲" : "▼") : "";
+      }
+      btn.parentElement.setAttribute(
+        "aria-sort",
+        active ? (state.sortDir === "asc" ? "ascending" : "descending") : "none"
+      );
+    });
+
+    el.tbody.innerHTML = "";
+    if (!sorted.length) {
+      el.table.hidden = true;
+      el.tableEmpty.hidden = false;
+      return;
+    }
+
+    el.table.hidden = false;
+    el.tableEmpty.hidden = true;
+
+    const frag = document.createDocumentFragment();
+    for (const entry of sorted) {
+      const tr = document.createElement("tr");
+
+      const tdDate = document.createElement("td");
+      tdDate.className = "mono";
+      tdDate.textContent = entry.date;
+      tr.appendChild(tdDate);
+
+      const addNum = (val, decimals) => {
+        const td = document.createElement("td");
+        td.className = "num-col mono";
+        td.textContent = decimals > 0 ? val.toFixed(decimals) : String(val);
+        tr.appendChild(td);
+      };
+
+      addNum(entry.sleep_hrs, 1);
+      addNum(entry.screen_hrs, 1);
+      addNum(entry.study_hrs, 1);
+      addNum(entry.energy, 0);
+      addNum(entry.focus, 0);
+
+      const tdNote = document.createElement("td");
+      tdNote.className = "note-col";
+      if (entry.note) {
+        tdNote.textContent = entry.note;
+      } else {
+        tdNote.classList.add("note-empty");
+        tdNote.textContent = "—";
+      }
+      tr.appendChild(tdNote);
+
+      const tdAction = document.createElement("td");
+      tdAction.className = "action-col";
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "delete-btn";
+      delBtn.textContent = "×";
+      delBtn.title = `Delete entry for ${entry.date}`;
+      delBtn.setAttribute("aria-label", `Delete entry for ${entry.date}`);
+      delBtn.addEventListener("click", () => deleteEntry(entry.date));
+      tdAction.appendChild(delBtn);
+      tr.appendChild(tdAction);
+
+      frag.appendChild(tr);
+    }
+
+    el.tbody.appendChild(frag);
+  }
+
+  function deleteEntry(date) {
+    const idx = state.entries.findIndex((e) => e.date === date);
+    if (idx < 0) return;
+    const [removed] = state.entries.splice(idx, 1);
+    state.lastDeleted = removed;
+    saveEntries();
+    renderAll();
+
+    showToast(`Deleted entry for ${date}.`, {
+      actionLabel: "Undo",
+      onAction: () => {
+        if (state.lastDeleted) {
+          upsertEntry(state.lastDeleted);
+          state.lastDeleted = null;
+          saveEntries();
+          renderAll();
+        }
+      },
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // Gemini API Integration
+  // --------------------------------------------------------------------------
+  function setAnalyzeLoading(isLoading) {
+    el.btnAnalyze.disabled = isLoading;
+    el.analyzeSpinner.hidden = !isLoading;
+    el.analyzeLabel.textContent = isLoading ? "Analyzing..." : "Analyze Trends";
+  }
+
+  function showAnalysisError(title, message, showSettingsLink = false) {
+    el.aiResult.hidden = true;
+    el.aiErrorTitle.textContent = title;
+    el.aiErrorMessage.textContent = message;
+    el.btnErrorSettings.hidden = !showSettingsLink;
+    el.aiError.hidden = false;
+  }
+
+  function extractJsonObject(rawText) {
+    const trimmed = String(rawText || "").trim();
+    // Strip markdown code fences if a model wraps JSON output
+    const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+    const candidate = fenced ? fenced[1].trim() : trimmed;
+
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      const start = candidate.indexOf("{");
+      const end = candidate.lastIndexOf("}");
+      if (start >= 0 && end > start) {
+        return JSON.parse(candidate.slice(start, end + 1));
+      }
+      throw new Error("Response did not contain valid JSON.");
+    }
+  }
+
+  async function analyzeTrends() {
+    el.aiError.hidden = true;
+
+    const apiKey = getStoredApiKey();
+    const model = getStoredModel();
+
+    if (!apiKey) {
+      showAnalysisError(
+        "Gemini API key not configured",
+        "Add your personal Google AI Studio API key in Settings to generate AI insights. The local correlation preview above remains active without a key.",
+        true
+      );
+      return;
+    }
+
+    const last14 = getEntriesChronological().slice(-14);
+    if (last14.length < 3) {
+      el.aiResult.hidden = false;
+      el.aiMetaModel.textContent = "local check";
+      el.aiMetaRows.textContent = `${last14.length} row${last14.length === 1 ? "" : "s"}`;
+      el.aiMetaTime.textContent = "";
+      el.aiHeadline.textContent = "More data is needed before running trend analysis.";
+      el.aiPattern.textContent = `You currently have ${last14.length} logged day${last14.length === 1 ? "" : "s"}. Log at least 3 days (or load the 7-day sample dataset) so correlations can be evaluated reliably.`;
+      el.aiTweakText.textContent = "Complete your nightly check-in for the next few days to unlock quantitative feedback.";
+      return;
+    }
+
+    if (!navigator.onLine) {
+      showAnalysisError(
+        "You appear to be offline",
+        "Reconnect to the internet to query the Gemini API. Your local logs and fallback preview are still available."
+      );
+      return;
+    }
+
+    const csvPayload = entriesToCSV(last14);
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+    setAnalyzeLoading(true);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }],
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `Analyze the following ${last14.length} days of Life Telemetry CSV logs:\n\n${csvPayload}`,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        let detail = "";
+        try {
+          const errJson = await response.json();
+          detail = errJson?.error?.message || "";
+        } catch {
+          // ignore body parse failure
+        }
+
+        if (response.status === 400 || response.status === 401 || response.status === 403) {
+          showAnalysisError(
+            "Invalid or unauthorized API key",
+            detail || `The Gemini API rejected the request (HTTP ${response.status}). Double-check your key in Settings.`,
+            true
+          );
+          return;
+        }
+        if (response.status === 404) {
+          showAnalysisError(
+            "Model unavailable",
+            detail || `Model "${model}" was not found for this API key (HTTP 404). Try switching models in Settings.`,
+            true
+          );
+          return;
+        }
+        if (response.status === 429) {
+          showAnalysisError(
+            "Rate limit reached",
+            detail || "Too many requests were sent to the Gemini API (HTTP 429). Wait a minute and try again."
+          );
+          return;
+        }
+        showAnalysisError(
+          `API error (HTTP ${response.status})`,
+          detail || "The Gemini API returned an unexpected error. Please try again."
+        );
+        return;
+      }
+
+      const data = await response.json();
+      const text =
+        data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+
+      if (!text) {
+        showAnalysisError(
+          "Empty model response",
+          "Gemini returned no text output. Please try again."
+        );
+        return;
+      }
+
+      const parsed = extractJsonObject(text);
+      const headline = String(parsed?.headline || "").trim();
+      const pattern = String(parsed?.pattern || "").trim();
+      const tweak = String(parsed?.tomorrow_tweak || "").trim();
+
+      if (!headline || !pattern || !tweak) {
+        showAnalysisError(
+          "Malformed JSON response",
+          "The model response was missing required keys (headline, pattern, tomorrow_tweak). Please retry."
+        );
+        return;
+      }
+
+      el.aiMetaModel.textContent = model;
+      el.aiMetaRows.textContent = `${last14.length} days analyzed`;
+      el.aiMetaTime.textContent = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      el.aiHeadline.textContent = headline;
+      el.aiPattern.textContent = pattern;
+      el.aiTweakText.textContent = tweak;
+      el.aiResult.hidden = false;
+    } catch (err) {
+      const msg =
+        err?.name === "TypeError"
+          ? "Network request failed. Check your internet connection or browser extensions blocking generativelanguage.googleapis.com."
+          : err?.message || "Unexpected error while analyzing trends.";
+      showAnalysisError("Could not complete analysis", msg);
+    } finally {
+      setAnalyzeLoading(false);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Settings Modal
+  // --------------------------------------------------------------------------
+  let previouslyFocused = null;
+
+  function syncCustomModelVisibility() {
+    const isCustom = el.selectModel.value === "custom";
+    el.customModelField.hidden = !isCustom;
+  }
+
+  function openSettingsModal() {
+    previouslyFocused = document.activeElement;
+    el.inputApiKey.value = getStoredApiKey();
+    el.inputApiKey.type = "password";
+    el.btnToggleKey.textContent = "Show";
+    el.btnToggleKey.setAttribute("aria-label", "Show API key");
+
+    const savedModel = getStoredModel();
+    if (PRESET_MODELS.includes(savedModel)) {
+      el.selectModel.value = savedModel;
+      el.inputCustomModel.value = "";
+    } else {
+      el.selectModel.value = "custom";
+      el.inputCustomModel.value = savedModel;
+    }
+    syncCustomModelVisibility();
+
+    el.modal.hidden = false;
+    el.inputApiKey.focus();
+  }
+
+  function closeSettingsModal() {
+    el.modal.hidden = true;
+    if (
+      previouslyFocused &&
+      document.contains(previouslyFocused) &&
+      typeof previouslyFocused.focus === "function"
+    ) {
+      previouslyFocused.focus();
+    }
+    previouslyFocused = null;
+  }
+
+  function handleSettingsSubmit(event) {
+    event.preventDefault();
+    const key = el.inputApiKey.value.trim();
+    let model = el.selectModel.value;
+    if (model === "custom") {
+      model = el.inputCustomModel.value.trim();
+      if (!model || !MODEL_ID_PATTERN.test(model)) {
+        showToast("Enter a valid Gemini model ID (letters, numbers, '.', '-', '_').", { error: true });
+        el.inputCustomModel.focus();
+        return;
+      }
+    } else if (!PRESET_MODELS.includes(model)) {
+      model = DEFAULT_MODEL;
+    }
+
+    try {
+      if (key) {
+        localStorage.setItem(API_KEY_STORAGE, key);
+      } else {
+        localStorage.removeItem(API_KEY_STORAGE);
+      }
+      localStorage.setItem(MODEL_STORAGE, model);
+    } catch {
+      showToast("Could not write settings to localStorage.", { error: true });
+      return;
+    }
+
+    el.aiError.hidden = true;
+    renderMetricsAndPreview();
+    closeSettingsModal();
+    showToast(key ? `Settings saved (${model}).` : "API key removed; using local preview.");
+  }
+
+  function handleClearKey() {
+    try {
+      localStorage.removeItem(API_KEY_STORAGE);
+    } catch {
+      // ignore storage removal failure
+    }
+    el.inputApiKey.value = "";
+    renderMetricsAndPreview();
+    showToast("Gemini API key removed from localStorage.");
+  }
+
+  // --------------------------------------------------------------------------
+  // Master Render & Initialization
+  // --------------------------------------------------------------------------
+  function renderAll() {
+    syncOverwriteHint();
+    renderMetricsAndPreview();
+    renderChart();
+    renderTable();
+  }
+
+  function bindEvents() {
+    // Check-in form
+    el.inputDate.addEventListener("change", () => {
+      // Only show overwrite warning if user has values already entered or starts editing
+      state.formDirty = Boolean(
+        el.inputSleep.value || el.inputScreen.value || el.inputStudy.value || el.inputNote.value
+      );
+      el.formError.hidden = true;
+      syncOverwriteHint();
+    });
+    [el.inputSleep, el.inputScreen, el.inputStudy, el.inputEnergy, el.inputEnergyNum, el.inputFocus, el.inputFocusNum, el.inputNote].forEach((input) => {
+      input.addEventListener("input", () => {
+        state.formDirty = true;
+        el.formError.hidden = true;
+        syncOverwriteHint();
+      });
+    });
+    bindSliderPair(el.inputEnergy, el.inputEnergyNum, el.energyReadout);
+    bindSliderPair(el.inputFocus, el.inputFocusNum, el.focusReadout);
+    el.form.addEventListener("submit", handleFormSubmit);
+
+    // CSV & Sample actions
+    el.btnSample.addEventListener("click", loadSampleData);
+    el.btnExport.addEventListener("click", exportCSV);
+    el.btnImport.addEventListener("click", () => el.csvFileInput.click());
+    el.csvFileInput.addEventListener("change", (e) => handleCSVImport(e.target.files[0]));
+
+    // Toast
+    el.toastClose.addEventListener("click", hideToast);
+
+    // AI Analysis
+    el.btnAnalyze.addEventListener("click", analyzeTrends);
+
+    // Table sorting
+    document.querySelectorAll(".sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.sort;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+        } else {
+          state.sortKey = key;
+          state.sortDir = "desc";
+        }
+        renderTable();
+      });
+    });
+
+    // Settings modal
+    el.btnSettings.addEventListener("click", openSettingsModal);
+    el.btnOpenSettingsInline.addEventListener("click", openSettingsModal);
+    el.btnErrorSettings.addEventListener("click", openSettingsModal);
+    el.btnModalClose.addEventListener("click", closeSettingsModal);
+    el.btnModalCancel.addEventListener("click", closeSettingsModal);
+    el.settingsForm.addEventListener("submit", handleSettingsSubmit);
+    el.selectModel.addEventListener("change", syncCustomModelVisibility);
+    el.btnClearKey.addEventListener("click", handleClearKey);
+
+    el.btnToggleKey.addEventListener("click", () => {
+      const hidden = el.inputApiKey.type === "password";
+      el.inputApiKey.type = hidden ? "text" : "password";
+      el.btnToggleKey.textContent = hidden ? "Hide" : "Show";
+      el.btnToggleKey.setAttribute("aria-label", hidden ? "Hide API key" : "Show API key");
+    });
+
+    el.modal.addEventListener("click", (e) => {
+      if (e.target === el.modal) closeSettingsModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el.modal.hidden) {
+        closeSettingsModal();
+      }
+    });
+  }
+
+  function init() {
+    state.entries = loadEntries();
+    el.inputDate.value = getTodayISO();
+    bindEvents();
+    renderAll();
+  }
+
+  init();
+})();
+  </script>
+</body>
+</html>
